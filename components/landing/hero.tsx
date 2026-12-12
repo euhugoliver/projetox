@@ -66,18 +66,34 @@ export function Hero({ onStart }: Props) {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-px bg-border/40 sm:grid-cols-4">
-        {HERO_STATS.map((stat) => (
-          <div key={stat.label} className="bg-background px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-            <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/80 sm:tracking-[0.16em]">
-              {stat.label}
-            </dt>
-            <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
-              {stat.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="hero-stats-marquee overflow-hidden bg-border/40" aria-label="Indicadores da rodada">
+        <div className="hero-stats-track flex w-max">
+          <dl className="hero-stats-group flex shrink-0" aria-label="Indicadores da rodada">
+            {HERO_STATS.map((stat) => (
+              <div key={stat.label} className="w-[68vw] shrink-0 border-r border-border/40 bg-background px-4 py-3 sm:w-[25vw] sm:px-6 sm:py-4 lg:px-8">
+                <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/80 sm:tracking-[0.16em]">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <dl className="hero-stats-group flex shrink-0" aria-hidden="true">
+            {HERO_STATS.map((stat) => (
+              <div key={stat.label} className="w-[68vw] shrink-0 border-r border-border/40 bg-background px-4 py-3 sm:w-[25vw] sm:px-6 sm:py-4 lg:px-8">
+                <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/80 sm:tracking-[0.16em]">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
     </section>
   )
 }

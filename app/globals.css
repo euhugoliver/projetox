@@ -203,6 +203,32 @@
   );
 }
 
+/* Carrossel contínuo dos indicadores da seção principal. */
+.hero-stats-track {
+  animation: hero-stats-scroll 28s linear infinite;
+}
+
+.hero-stats-marquee:hover .hero-stats-track,
+.hero-stats-marquee:focus-within .hero-stats-track {
+  animation-play-state: paused;
+}
+
+@keyframes hero-stats-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stats-track {
+    animation: none;
+  }
+
+  .hero-stats-group[aria-hidden='true'] {
+    display: none;
+  }
+}
+
 /* Trilhos horizontais do app: rolagem sem barra visível. */
 .no-scrollbar {
   scrollbar-width: none;
