@@ -47,7 +47,7 @@ export const HERO = {
 }
 
 export const HERO_STATS = [
-  { label: 'Aposta da rodada', value: formatBRL(BASE_ROUND_VALUE) },
+  { label: 'Aposta minima', value: formatBRL(BASE_ROUND_VALUE) },
   { label: 'Teto do multiplicador', value: formatMult(MULT_CAP) },
   { label: 'Maior bolinha', value: `±${formatMult(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value)}` },
   { label: 'Piso da cotação', value: formatMult(MULT_FLOOR) },
