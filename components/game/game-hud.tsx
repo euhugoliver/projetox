@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 type Props = {
   stats: GameStats;
   balance: number;
+  mode: "real" | "demo";
   soundOn: boolean;
   pulse: number;
   onBack: () => void;
@@ -44,6 +45,7 @@ function IconButton({
 export function GameHud({
   stats,
   balance,
+  mode,
   soundOn,
   pulse,
   onBack,
@@ -76,7 +78,7 @@ export function GameHud({
         </IconButton>
 
         <span className="rounded-full border border-gold/20 bg-background/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-foreground/40 backdrop-blur-md">
-          <span className="text-gold">Demo</span>
+          <span className="text-gold">{mode === "real" ? "Real" : "Demo"}</span>
           <span className="mx-1.5 text-foreground/20">·</span>
           Saldo{" "}
           <span className="text-foreground/85 tabular-nums">
@@ -213,7 +215,11 @@ export function GameHud({
         <button
           type="button"
           onClick={onWithdraw}
-          aria-label={`Retirar ${formatBRL(stats.value)} no modo demo`}
+          aria-label={
+            mode === "real"
+              ? `Retirar ${formatBRL(stats.value)}`
+              : `Retirar ${formatBRL(stats.value)} no modo demo`
+          }
           className="pointer-events-auto inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-shine px-5 text-sm font-bold text-background shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99] sm:h-11 sm:w-auto sm:px-9"
         >
           Retirar

@@ -100,6 +100,8 @@ export type EngineOptions = {
   canvas: HTMLCanvasElement
   minimap: HTMLCanvasElement | null
   playerName: string
+  /** Valor da rodada em R$ (a aposta). Padrão: BASE_ROUND_VALUE. */
+  baseValue?: number
   onStats: (stats: GameStats) => void
   onDeath: (stats: GameStats) => void
   onCollect: () => void
@@ -162,6 +164,7 @@ export class SnakeGame {
   private boostInput = false
   private orbsCollected = 0
   private multiplier = 1
+  private baseValue = BASE_ROUND_VALUE
   private value = BASE_ROUND_VALUE
   private quoteTimer = 0
   private lastDelta = 0
@@ -186,6 +189,8 @@ export class SnakeGame {
 
   constructor(opts: EngineOptions) {
     this.opts = opts
+    this.baseValue = opts.baseValue && opts.baseValue > 0 ? opts.baseValue : BASE_ROUND_VALUE
+    this.value = this.baseValue
     this.canvas = opts.canvas
     const ctx = this.canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas 2D não suportado neste navegador')
@@ -347,7 +352,7 @@ export class SnakeGame {
     this.cam.zoom = 1
 
     this.multiplier = 1
-    this.value = BASE_ROUND_VALUE
+    this.value = this.baseValue
     this.quoteTimer = 0
     this.lastDelta = 0
     this.peak = 1
@@ -524,7 +529,7 @@ export class SnakeGame {
     if (delta === 0) return
 
     this.multiplier = next
-    this.value = BASE_ROUND_VALUE * next
+    this.value = this.baseValue * next
     this.lastDelta = delta
     this.ticks += 1
     this.peak = Math.max(this.peak, next)
@@ -682,7 +687,7 @@ export class SnakeGame {
         )
         const applied = next - this.multiplier
         this.multiplier = next
-        this.value = BASE_ROUND_VALUE * next
+        this.value = this.baseValue * next
         this.peak = Math.max(this.peak, next)
         this.low = Math.min(this.low, next)
         this.pushHistory(next)

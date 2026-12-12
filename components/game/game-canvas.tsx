@@ -6,6 +6,7 @@ import { SnakeGame, type GameStats } from '@/lib/game/engine'
 type Props = {
   playerName: string
   soundOn: boolean
+  baseValue: number
   engineRef: React.RefObject<SnakeGame | null>
   onStats: (stats: GameStats) => void
   onDeath: (stats: GameStats) => void
@@ -15,6 +16,7 @@ type Props = {
 export function GameCanvas({
   playerName,
   soundOn,
+  baseValue,
   engineRef,
   onStats,
   onDeath,
@@ -41,6 +43,7 @@ export function GameCanvas({
       canvas,
       minimap: minimapRef.current,
       playerName,
+      baseValue,
       onStats: (stats) => statsRef.current(stats),
       onDeath: (stats) => deathRef.current(stats),
       onCollect: () => collectRef.current(),
@@ -70,7 +73,7 @@ export function GameCanvas({
       game.destroy()
       engineRef.current = null
     }
-  }, [playerName, engineRef])
+  }, [playerName, baseValue, engineRef])
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()

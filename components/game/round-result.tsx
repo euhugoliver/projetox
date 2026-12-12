@@ -17,13 +17,18 @@ import { formatBRL, formatDuration } from "@/lib/game/format";
 
 type Props = {
   stats: GameStats;
+  mode: "real" | "demo";
+  bet: number;
+  settled: { payout: number; multiplier: number } | null;
   titleId: string;
   onRestart: () => void;
   onMenu: () => void;
 };
 
-export function RoundResult({ stats, titleId, onRestart, onMenu }: Props) {
+export function RoundResult({ stats, mode, bet, settled, titleId, onRestart, onMenu }: Props) {
   const [seedOpen, setSeedOpen] = useState(false);
+  const real = mode === "real";
+  const stake = real ? bet : BASE_ROUND_VALUE;
   const causeText =
     stats.cause === "wall"
       ? "Você encostou na borda da arena e a rodada foi encerrada."
@@ -48,27 +53,45 @@ export function RoundResult({ stats, titleId, onRestart, onMenu }: Props) {
 
         <div className="mt-2.5 rounded-lg border border-gold/25 bg-gold/[0.06] px-3 py-2.5">
           <p className="font-mono text-[8px] font-medium uppercase tracking-[0.14em] text-gold">
-            Você chegou a acumular na rodada
+            {real ? "Resultado da rodada" : "Você chegou a acumular na rodada"}
           </p>
-          <p className="mt-1 text-balance font-sans text-[17px] font-bold leading-tight text-foreground">
-            Você poderia ter ganhado{" "}
-            <span className="whitespace-nowrap text-gold tabular-nums">
-              {formatBRL(stats.value)}
-            </span>
-          </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/50">
-            Na conta real, retirar antes da batida é o que garante o valor na
-            sua carteira.
-          </p>
+          {real ? (
+            <>
+              <p className="mt-1 text-balance font-sans text-[17px] font-bold leading-tight text-foreground">
+                Você perdeu{" "}
+                <span className="whitespace-nowrap text-destructive tabular-nums">
+                  {formatBRL(stake)}
+                </span>
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/50">
+                {settled
+                  ? "A aposta saiu do seu saldo. Retirar antes da batida é o que garante o valor na carteira."
+                  : "A aposta saiu do seu saldo. Retirar antes da batida é o que garante o valor na carteira."}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-balance font-sans text-[17px] font-bold leading-tight text-foreground">
+                Você poderia ter ganhado{" "}
+                <span className="whitespace-nowrap text-gold tabular-nums">
+                  {formatBRL(stats.value)}
+                </span>
+              </p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/50">
+                Na conta real, retirar antes da batida é o que garante o valor na
+                sua carteira.
+              </p>
+            </>
+          )}
         </div>
 
         <dl className="mt-2 grid grid-cols-3 gap-2 border-y border-foreground/10 py-1.5">
           <div>
             <dt className="font-mono text-[8px] uppercase tracking-[0.12em] text-foreground/35">
-              Aposta demo
+              {real ? "Aposta" : "Aposta demo"}
             </dt>
             <dd className="mt-0.5 text-[11px] font-medium text-foreground/75 tabular-nums">
-              {formatBRL(BASE_ROUND_VALUE)}
+              {formatBRL(stake)}
             </dd>
           </div>
           <div>
@@ -90,17 +113,19 @@ export function RoundResult({ stats, titleId, onRestart, onMenu }: Props) {
         </dl>
 
         <div className="mt-3 flex flex-col gap-2">
-          <Link
-            href={`/cadastro?origem=batida&valor=${stats.value.toFixed(2)}`}
-            className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gold-shine px-3 py-2 text-[12px] font-bold leading-snug text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99]"
-          >
-            <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Criar conta e depositar para jogar
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          {real ? null : (
+            <Link
+              href={`/cadastro?origem=batida&valor=${stats.value.toFixed(2)}`}
+              className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gold-shine px-3 py-2 text-[12px] font-bold leading-snug text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99]"
+            >
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Criar conta e depositar para jogar
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"

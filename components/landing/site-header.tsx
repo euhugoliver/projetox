@@ -34,6 +34,12 @@ export function SiteHeader({ onStart }: Props) {
 
         <div className="flex items-center gap-2">
           <Link
+            href="/entrar"
+            className="hidden h-9 items-center rounded-full px-3 text-[12.5px] font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex"
+          >
+            Entrar
+          </Link>
+          <Link
             href="/cadastro"
             className="hidden h-9 items-center rounded-full border border-foreground/15 px-4 text-[12.5px] font-medium text-foreground/75 transition hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex"
           >

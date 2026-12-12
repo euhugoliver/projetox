@@ -89,27 +89,9 @@ export function drawPrize(box: Box): BoxPrize {
   return box.prizes[0]
 }
 
-export type Round = {
-  id: string
-  at: string
-  bet: number
-  multiplier: number
-  value: number
-  outcome: 'retirada' | 'perda'
-}
+// --- Tipos das linhas reais do banco ---------------------------------------
 
-export const ROUNDS: Round[] = [
-  { id: 'r-1042', at: '10 dez · 09:41', bet: 2, multiplier: 3, value: 6, outcome: 'retirada' },
-  { id: 'r-1041', at: '10 dez · 09:32', bet: 2, multiplier: 0, value: 0, outcome: 'perda' },
-  { id: 'r-1040', at: '10 dez · 09:18', bet: 5, multiplier: 1.8, value: 9, outcome: 'retirada' },
-  { id: 'r-1039', at: '09 dez · 22:04', bet: 2, multiplier: 0, value: 0, outcome: 'perda' },
-  { id: 'r-1038', at: '09 dez · 21:47', bet: 10, multiplier: 2.4, value: 24, outcome: 'retirada' },
-  { id: 'r-1037', at: '09 dez · 20:12', bet: 2, multiplier: 0, value: 0, outcome: 'perda' },
-  { id: 'r-1036', at: '09 dez · 19:58', bet: 2, multiplier: 1.2, value: 2.4, outcome: 'retirada' },
-  { id: 'r-1035', at: '08 dez · 18:30', bet: 5, multiplier: 0, value: 0, outcome: 'perda' },
-]
-
-export type TxType = 'deposito' | 'saque' | 'rodada' | 'bonus'
+export type TxType = 'deposito' | 'saque' | 'rodada' | 'premio' | 'bonus'
 export type TxStatus = 'concluido' | 'pendente' | 'falhou'
 
 export type Transaction = {
@@ -121,87 +103,95 @@ export type Transaction = {
   method: string
 }
 
-export const TRANSACTIONS: Transaction[] = [
-  { id: 'tx-8841', at: '10 dez · 09:12', type: 'deposito', amount: 50, status: 'concluido', method: 'PIX' },
-  { id: 'tx-8840', at: '09 dez · 23:40', type: 'saque', amount: 120, status: 'pendente', method: 'PIX' },
-  { id: 'tx-8839', at: '09 dez · 12:00', type: 'bonus', amount: 5, status: 'concluido', method: 'Bônus diário' },
-  { id: 'tx-8838', at: '08 dez · 15:20', type: 'deposito', amount: 100, status: 'concluido', method: 'PIX' },
-  { id: 'tx-8837', at: '07 dez · 11:05', type: 'saque', amount: 80, status: 'concluido', method: 'PIX' },
-  { id: 'tx-8836', at: '06 dez · 19:44', type: 'deposito', amount: 30, status: 'falhou', method: 'Cartão' },
-]
+export type RoundOutcome = 'retirada' | 'perda'
 
-export type AdminUser = {
+export type Round = {
   id: string
-  name: string
-  email: string
-  joinedAt: string
-  status: 'ativo' | 'pendente' | 'bloqueado'
-  balance: number
-  deposited: number
-  rounds: number
+  at: string
+  game: string
+  bet: number
+  multiplier: number
+  value: number
+  outcome: RoundOutcome
 }
 
-export const ADMIN_USERS: AdminUser[] = [
-  { id: 'u-2041', name: 'Ana Ribeiro', email: 'ana.ribeiro@email.com', joinedAt: '02 dez', status: 'ativo', balance: 42.5, deposited: 250, rounds: 38 },
-  { id: 'u-2040', name: 'Bruno Lima', email: 'bruno.lima@email.com', joinedAt: '03 dez', status: 'ativo', balance: 0, deposited: 120, rounds: 12 },
-  { id: 'u-2039', name: 'Carla Souza', email: 'carla.souza@email.com', joinedAt: '05 dez', status: 'pendente', balance: 0, deposited: 0, rounds: 0 },
-  { id: 'u-2038', name: 'Diego Martins', email: 'diego.martins@email.com', joinedAt: '28 nov', status: 'ativo', balance: 310.2, deposited: 1200, rounds: 210 },
-  { id: 'u-2037', name: 'Elisa Prado', email: 'elisa.prado@email.com', joinedAt: '27 nov', status: 'bloqueado', balance: 12, deposited: 80, rounds: 9 },
-  { id: 'u-2036', name: 'Felipe Nunes', email: 'felipe.nunes@email.com', joinedAt: '26 nov', status: 'ativo', balance: 8.4, deposited: 60, rounds: 5 },
-]
+// --- Recompensas -----------------------------------------------------------
 
-export const REVENUE_SERIES = [
-  { label: 'Qui', deposits: 1840, withdrawals: 1120 },
-  { label: 'Sex', deposits: 2260, withdrawals: 1480 },
-  { label: 'Sáb', deposits: 3120, withdrawals: 2010 },
-  { label: 'Dom', deposits: 2740, withdrawals: 1890 },
-  { label: 'Seg', deposits: 1980, withdrawals: 1340 },
-  { label: 'Ter', deposits: 2410, withdrawals: 1520 },
-  { label: 'Qua', deposits: 2860, withdrawals: 1710 },
-]
+export type RewardId = 'daily' | 'streak' | 'rounds' | 'invite'
 
-export const PENDING_WITHDRAWALS = [
-  { id: 'wd-5521', user: 'Ana Ribeiro', amount: 120, method: 'PIX', requestedAt: '09 dez · 23:40' },
-  { id: 'wd-5520', user: 'Diego Martins', amount: 480, method: 'PIX', requestedAt: '09 dez · 21:12' },
-  { id: 'wd-5519', user: 'Felipe Nunes', amount: 65, method: 'PIX', requestedAt: '09 dez · 18:03' },
-]
-
-export type Reward = {
-  id: string
+export type RewardDefinition = {
+  id: RewardId
   title: string
   description: string
   amount: number
-  requirement: string
+  goal: number
+}
+
+export type RewardView = {
+  id: RewardId
+  title: string
+  description: string
+  amount: number
   progress: number
   goal: number
   claimed: boolean
+  claimable: boolean
+  claimKey: string
 }
 
-export const REWARDS: Reward[] = [
-  { id: 'daily', title: 'Bônus diário', description: 'Entre todos os dias e receba um crédito de treino.', amount: 5, requirement: 'Disponível hoje', progress: 1, goal: 1, claimed: false },
-  { id: 'streak', title: 'Sequência de 3 dias', description: 'Jogue por três dias seguidos para liberar o bônus extra.', amount: 15, requirement: '2 de 3 dias', progress: 2, goal: 3, claimed: false },
-  { id: 'rounds', title: '10 rodadas na semana', description: 'Complete dez rodadas até domingo.', amount: 10, requirement: '6 de 10 rodadas', progress: 6, goal: 10, claimed: false },
-  { id: 'invite', title: 'Primeiro convite', description: 'Convide um amigo que crie a conta.', amount: 20, requirement: '0 de 1 convite', progress: 0, goal: 1, claimed: false },
+export const REWARD_DEFINITIONS: RewardDefinition[] = [
+  {
+    id: 'daily',
+    title: 'Bônus diário',
+    description: 'Entre todos os dias e receba um crédito no saldo.',
+    amount: 5,
+    goal: 1,
+  },
+  {
+    id: 'streak',
+    title: 'Sequência de 3 dias',
+    description: 'Jogue por três dias seguidos para liberar o bônus extra.',
+    amount: 15,
+    goal: 3,
+  },
+  {
+    id: 'rounds',
+    title: '10 rodadas na semana',
+    description: 'Complete dez rodadas nos últimos sete dias.',
+    amount: 10,
+    goal: 10,
+  },
+  {
+    id: 'invite',
+    title: 'Primeiro convite',
+    description: 'Convide um amigo que crie a conta com o seu código.',
+    amount: 20,
+    goal: 1,
+  },
 ]
 
-export const SKINS = [
-  { id: 'naja', name: 'Naja', color: '#38bdf8', dark: '#0369a1', unlocked: true },
-  { id: 'coral', name: 'Coral', color: '#f97316', dark: '#9a3412', unlocked: true },
-  { id: 'jade', name: 'Jade', color: '#34d399', dark: '#065f46', unlocked: true },
-  { id: 'ametista', name: 'Ametista', color: '#a855f7', dark: '#6b21a8', unlocked: false },
-  { id: 'ouro', name: 'Ouro', color: '#eab308', dark: '#854d0e', unlocked: false },
-  { id: 'rubi', name: 'Rubi', color: '#f43f5e', dark: '#9f1239', unlocked: false },
+// --- Skins da cobra --------------------------------------------------------
+// Desbloqueadas por rodadas concluídas na conta.
+
+export type Skin = {
+  id: string
+  name: string
+  color: string
+  dark: string
+  requirement: number
+}
+
+export const SKINS: Skin[] = [
+  { id: 'naja', name: 'Naja', color: '#38bdf8', dark: '#0369a1', requirement: 0 },
+  { id: 'coral', name: 'Coral', color: '#f97316', dark: '#9a3412', requirement: 0 },
+  { id: 'jade', name: 'Jade', color: '#34d399', dark: '#065f46', requirement: 0 },
+  { id: 'ametista', name: 'Ametista', color: '#a855f7', dark: '#6b21a8', requirement: 10 },
+  { id: 'ouro', name: 'Ouro', color: '#eab308', dark: '#854d0e', requirement: 50 },
+  { id: 'rubi', name: 'Rubi', color: '#f43f5e', dark: '#9f1239', requirement: 200 },
 ]
 
-export const REFERRALS = [
-  { id: 'ref-1', name: 'Marcos A.', joinedAt: '08 dez', status: 'ativo', earned: 20 },
-  { id: 'ref-2', name: 'Juliana P.', joinedAt: '06 dez', status: 'pendente', earned: 0 },
-  { id: 'ref-3', name: 'Rafael T.', joinedAt: '02 dez', status: 'ativo', earned: 20 },
-]
+export const DEFAULT_SKIN_ID = 'naja'
 
-export const CASINO_GAMES = [
-  { id: 'caixas', name: 'Caixas surpresa', description: 'Abra caixas e descubra multiplicadores de até 500×.', href: '/caixas', status: 'disponivel' as const },
-  { id: 'roleta', name: 'Roleta', description: 'Gire e multiplique em segundos.', href: '/cassino', status: 'breve' as const },
-  { id: 'crash', name: 'Crash', description: 'Saia antes da curva quebrar.', href: '/cassino', status: 'breve' as const },
-  { id: 'raspadinha', name: 'Raspadinha', description: 'Raspe e encontre três símbolos iguais.', href: '/cassino', status: 'breve' as const },
-]
+export function skinById(id: string | null | undefined): Skin {
+  return SKINS.find((skin) => skin.id === id) ?? SKINS[0]
+}

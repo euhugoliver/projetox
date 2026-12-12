@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,6 +19,7 @@ import {
   User,
 } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
+import { authClient } from '@/lib/auth-client'
 import { formatBRL } from '@/lib/game/format'
 import { cn } from '@/lib/utils'
 
@@ -28,6 +30,7 @@ type FormState = {
   password: string
   confirm: string
   terms: boolean
+  invite: string
 }
 
 type Errors = Partial<Record<keyof FormState, string>>
@@ -60,9 +63,11 @@ const STRENGTH_LABEL = ['Muito fraca', 'Fraca', 'Razoável', 'Boa', 'Forte']
 type Props = {
   origem?: string
   valor?: string
+  codigo?: string
 }
 
-export function SignupForm({ origem, valor }: Props) {
+export function SignupForm({ origem, valor, codigo }: Props) {
+  const router = useRouter()
   const trainingValue = Number(valor)
   const hasTrainingValue = Number.isFinite(trainingValue) && trainingValue > 0
   const fromTraining = origem === 'retirada' || origem === 'batida'
@@ -74,10 +79,13 @@ export function SignupForm({ origem, valor }: Props) {
     password: '',
     confirm: '',
     terms: false,
+    invite: codigo ?? '',
   })
   const [errors, setErrors] = useState<Errors>({})
   const [showPassword, setShowPassword] = useState(false)
   const [done, setDone] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
   const strength = passwordScore(form.password)
 
@@ -97,11 +105,38 @@ export function SignupForm({ origem, valor }: Props) {
     return next
   }
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (pending) return
+
     const next = validate()
     setErrors(next)
-    if (Object.keys(next).length === 0) setDone(true)
+    if (Object.keys(next).length > 0) return
+
+    setError(null)
+    setPending(true)
+
+    const { error: authError } = await authClient.signUp.email({
+      email: form.email.trim(),
+      password: form.password,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      referredBy: form.invite.trim().toUpperCase(),
+    })
+
+    if (authError) {
+      setError(
+        authError.message?.toLowerCase().includes('exist')
+          ? 'Já existe uma conta com este e-mail.'
+          : 'Não foi possível criar a conta. Confira os dados e tente novamente.',
+      )
+      setPending(false)
+      return
+    }
+
+    setPending(false)
+    setDone(true)
+    router.refresh()
   }
 
   return (
@@ -296,6 +331,25 @@ export function SignupForm({ origem, valor }: Props) {
                 </div>
 
                 <div>
+                  <label htmlFor="signup-invite" className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">
+                    Código de convite (opcional)
+                  </label>
+                  <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border bg-background/60 px-3 transition focus-within:border-gold/50">
+                    <Gift className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <input
+                      id="signup-invite"
+                      value={form.invite}
+                      onChange={(event) => update('invite', event.target.value.toUpperCase())}
+                      placeholder="SNAKE-XXXXXX"
+                      className="h-11 w-full bg-transparent font-mono text-[13px] tracking-[0.06em] text-foreground outline-none placeholder:text-muted-foreground/60"
+                    />
+                  </div>
+                  <p className="mt-1 text-[10.5px] text-muted-foreground">
+                    Se um amigo te indicou, use o código dele. Vocês dois ganham R$ 20,00 após a sua primeira rodada.
+                  </p>
+                </div>
+
+                <div>
                   <label htmlFor="signup-password" className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">
                     Senha
                   </label>
@@ -397,12 +451,22 @@ export function SignupForm({ origem, valor }: Props) {
                   {errors.terms ? <p className="mt-1 text-[10.5px] text-destructive">{errors.terms}</p> : null}
                 </div>
 
+                {error ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-destructive/25 bg-destructive/[0.08] px-3 py-2.5 text-[11.5px] text-destructive"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+
                 <button
                   type="submit"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-shine text-sm font-bold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99]"
+                  disabled={pending}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-shine text-sm font-bold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99] disabled:opacity-60"
                 >
-                  Criar conta
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {pending ? 'Criando conta…' : 'Criar conta'}
+                  {pending ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 </button>
 
                 <p className="text-center text-[11px] text-muted-foreground lg:hidden">

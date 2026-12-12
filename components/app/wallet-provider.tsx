@@ -1,82 +1,75 @@
 'use client'
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import { TRANSACTIONS, type Transaction, type TxType } from '@/lib/app/data'
+import type { Transaction } from '@/lib/app/data'
+import type { WalletSnapshot } from '@/lib/action-result'
+import { depositAction, getWalletSnapshot, withdrawAction } from '@/app/actions/wallet'
+
+export type WalletUser = {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
+type MutationResult = { ok: boolean; error?: string }
 
 type WalletContextValue = {
   balance: number
   transactions: Transaction[]
-  deposit: (amount: number, method?: string) => void
-  requestWithdraw: (amount: number) => boolean
-  spend: (amount: number, label: string) => boolean
-  credit: (amount: number, label: string) => void
+  user: WalletUser
+  deposit: (amount: number, method?: string) => Promise<MutationResult>
+  requestWithdraw: (amount: number, method: string) => Promise<MutationResult>
+  refresh: () => Promise<void>
+  applySnapshot: (snapshot: WalletSnapshot) => void
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null)
 
-let sequence = 0
-
-function makeTransaction(type: TxType, amount: number, method: string, status: Transaction['status']): Transaction {
-  sequence += 1
-  return {
-    id: `tx-local-${sequence}`,
-    at: 'agora',
-    type,
-    amount,
-    status,
-    method,
-  }
+type Props = {
+  children: React.ReactNode
+  initialBalance: number
+  initialTransactions: Transaction[]
+  user: WalletUser
 }
 
-export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const [balance, setBalance] = useState(0)
-  const [transactions, setTransactions] = useState<Transaction[]>(TRANSACTIONS)
+export function WalletProvider({ children, initialBalance, initialTransactions, user }: Props) {
+  const [balance, setBalance] = useState(initialBalance)
+  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions)
 
-  const push = useCallback((transaction: Transaction) => {
-    setTransactions((current) => [transaction, ...current])
+  const applySnapshot = useCallback((snapshot: WalletSnapshot) => {
+    setBalance(snapshot.balance)
+    setTransactions(snapshot.transactions)
   }, [])
 
+  const refresh = useCallback(async () => {
+    const snapshot = await getWalletSnapshot()
+    applySnapshot(snapshot)
+  }, [applySnapshot])
+
   const deposit = useCallback(
-    (amount: number, method = 'PIX') => {
-      if (!Number.isFinite(amount) || amount <= 0) return
-      setBalance((current) => current + amount)
-      push(makeTransaction('deposito', amount, method, 'concluido'))
+    async (amount: number, method = 'PIX'): Promise<MutationResult> => {
+      const result = await depositAction(amount, method)
+      if (!result.ok) return { ok: false, error: result.error }
+      applySnapshot(result.data)
+      return { ok: true }
     },
-    [push],
+    [applySnapshot],
   )
 
   const requestWithdraw = useCallback(
-    (amount: number) => {
-      if (!Number.isFinite(amount) || amount <= 0 || amount > balance) return false
-      setBalance((current) => current - amount)
-      push(makeTransaction('saque', amount, 'PIX', 'pendente'))
-      return true
+    async (amount: number, method: string): Promise<MutationResult> => {
+      const result = await withdrawAction(amount, method)
+      if (!result.ok) return { ok: false, error: result.error }
+      applySnapshot(result.data)
+      return { ok: true }
     },
-    [balance, push],
-  )
-
-  const spend = useCallback(
-    (amount: number, label: string) => {
-      if (!Number.isFinite(amount) || amount <= 0 || amount > balance) return false
-      setBalance((current) => current - amount)
-      push(makeTransaction('rodada', amount, label, 'concluido'))
-      return true
-    },
-    [balance, push],
-  )
-
-  const credit = useCallback(
-    (amount: number, label: string) => {
-      if (!Number.isFinite(amount) || amount <= 0) return
-      setBalance((current) => current + amount)
-      push(makeTransaction('bonus', amount, label, 'concluido'))
-    },
-    [push],
+    [applySnapshot],
   )
 
   const value = useMemo(
-    () => ({ balance, transactions, deposit, requestWithdraw, spend, credit }),
-    [balance, transactions, deposit, requestWithdraw, spend, credit],
+    () => ({ balance, transactions, user, deposit, requestWithdraw, refresh, applySnapshot }),
+    [balance, transactions, user, deposit, requestWithdraw, refresh, applySnapshot],
   )
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
@@ -86,4 +79,9 @@ export function useWallet() {
   const context = useContext(WalletContext)
   if (!context) throw new Error('useWallet precisa estar dentro de WalletProvider')
   return context
+}
+
+/** Versão que devolve null fora do provider, usada pelo modo demo da arena. */
+export function useWalletOptional() {
+  return useContext(WalletContext)
 }

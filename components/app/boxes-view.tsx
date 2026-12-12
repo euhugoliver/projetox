@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowUp, Bird, Coins, Egg, Mountain, Wallet } from 'lucide-react'
 import { PageHeader, PageShell } from '@/components/app/ui'
 import { useWallet } from '@/components/app/wallet-provider'
+import { playBoxAction } from '@/app/actions/game'
 import { BOXES, boxRtp, drawPrize, type Box, type BoxId, type BoxPrize } from '@/lib/app/data'
 import { formatBRL, formatMult } from '@/lib/game/format'
 import { cn } from '@/lib/utils'
@@ -40,10 +41,11 @@ function idleReel(box: Box): BoxPrize[] {
 }
 
 export function BoxesView() {
-  const { balance, spend, credit } = useWallet()
+  const { balance, applySnapshot } = useWallet()
   const [selectedId, setSelectedId] = useState<BoxId>('ovo')
   const [entry, setEntry] = useState(4)
   const [opening, setOpening] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<{ prize: BoxPrize; box: Box; entry: number } | null>(null)
   const [reel, setReel] = useState<BoxPrize[]>(() => idleReel(BOXES[0]))
   const [offset, setOffset] = useState(centerOffset(IDLE_INDEX))
@@ -66,23 +68,35 @@ export function BoxesView() {
     const next = BOXES.find((item) => item.id === id) ?? BOXES[0]
     setSelectedId(id)
     setResult(null)
+    setError(null)
     setSpinning(false)
     setReel(idleReel(next))
     setOffset(centerOffset(IDLE_INDEX))
   }
 
-  function openBox() {
+  async function openBox() {
     if (opening || !affordable) return
-    if (!spend(entry, `Caixa ${box.name}`)) return
 
-    const prize = drawPrize(box)
+    setError(null)
+    setResult(null)
+    setOpening(true)
+    setSpinning(false)
+
+    // O sorteio acontece no servidor: o cliente só anima o resultado.
+    const response = await playBoxAction(box.id, entry)
+    if (!response.ok) {
+      setError(response.error)
+      setOpening(false)
+      return
+    }
+
+    applySnapshot(response.data.snapshot)
+
+    const prize = response.data.prize
     const items = Array.from({ length: REEL_LENGTH }, () => drawPrize(box))
     items[WIN_INDEX] = prize
     const jitter = Math.round((Math.random() - 0.5) * (TILE * 0.6))
 
-    setResult(null)
-    setOpening(true)
-    setSpinning(false)
     setReel(items)
     setOffset(centerOffset(IDLE_INDEX))
 
@@ -92,8 +106,6 @@ export function BoxesView() {
         setOffset(centerOffset(WIN_INDEX, jitter))
       }, 30),
       setTimeout(() => {
-        const value = prize.multiplier * entry
-        if (value > 0) credit(value, `Prêmio da caixa ${box.name}`)
         setResult({ prize, box, entry })
         setOpening(false)
       }, SPIN_MS + 80),
@@ -182,6 +194,8 @@ export function BoxesView() {
                 ({formatMult(result.prize.multiplier)} · chance de {formatPercent(result.prize.chance)})
               </span>
             </p>
+          ) : error ? (
+            <p className="text-[13px] leading-relaxed text-destructive sm:text-sm">{error}</p>
           ) : (
             <p className="text-[13px] leading-relaxed text-foreground/85 sm:text-sm">
               {opening ? 'Abrindo a caixa…' : affordable ? 'Confira os prêmios antes de abrir.' : 'Você precisa de saldo para abrir esta caixa.'}

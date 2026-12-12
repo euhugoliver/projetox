@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { Logo, LogoMark } from '@/components/brand/logo'
+import { authClient } from '@/lib/auth-client'
 import { formatBRL } from '@/lib/game/format'
 import { cn } from '@/lib/utils'
 import { useWallet } from './wallet-provider'
@@ -80,7 +81,17 @@ type SidebarProps = {
 
 function SidebarContent({ collapsed, onNavigate, onClose, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname()
-  const { balance } = useWallet()
+  const router = useRouter()
+  const { balance, user } = useWallet()
+  const [signingOut, setSigningOut] = useState(false)
+
+  async function handleSignOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    await authClient.signOut()
+    router.push('/')
+    router.refresh()
+  }
 
   return (
     <>
@@ -192,7 +203,9 @@ function SidebarContent({ collapsed, onNavigate, onClose, onToggleCollapse }: Si
           </Link>
         ) : (
           <div className="rounded-xl border border-border/70 bg-surface/50 p-3">
-            <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Saldo real</p>
+            <p className="truncate text-[12px] font-semibold text-foreground">{user.name}</p>
+            <p className="mt-0.5 truncate font-mono text-[9.5px] text-muted-foreground">{user.email}</p>
+            <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Saldo real</p>
             <p className="mt-1 font-display text-[22px] leading-none tabular-nums text-foreground">
               {formatBRL(balance)}
             </p>
@@ -206,17 +219,24 @@ function SidebarContent({ collapsed, onNavigate, onClose, onToggleCollapse }: Si
             </Link>
           </div>
         )}
-        <Link
-          href="/"
-          onClick={onNavigate}
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
           className={cn(
-            'mt-2 flex h-9 items-center gap-2.5 rounded-lg px-2 text-[12.5px] text-foreground/50 transition hover:bg-foreground/[0.05] hover:text-foreground',
+            'mt-2 flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-[12.5px] text-foreground/50 transition hover:bg-foreground/[0.05] hover:text-foreground disabled:opacity-60',
             collapsed && 'justify-center px-0',
           )}
         >
           <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {collapsed ? <span className="sr-only">Sair da conta</span> : 'Sair da conta'}
-        </Link>
+          {collapsed ? (
+            <span className="sr-only">Sair da conta</span>
+          ) : signingOut ? (
+            'Saindo…'
+          ) : (
+            'Sair da conta'
+          )}
+        </button>
       </div>
     </>
   )

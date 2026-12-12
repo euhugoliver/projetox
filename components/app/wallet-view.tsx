@@ -6,6 +6,7 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   Check,
+  Coins,
   Copy,
   Gift,
   Play,
@@ -33,6 +34,7 @@ const TYPE_LABEL: Record<TxType, string> = {
   deposito: 'Depósito',
   saque: 'Saque',
   rodada: 'Rodada',
+  premio: 'Prêmio',
   bonus: 'Bônus',
 }
 
@@ -40,8 +42,11 @@ const TYPE_ICON = {
   deposito: ArrowDownToLine,
   saque: ArrowUpFromLine,
   rodada: Play,
+  premio: Coins,
   bonus: Gift,
 } as const
+
+const CREDIT_TYPES: TxType[] = ['deposito', 'bonus', 'premio']
 
 const STATUS_TONE: Record<TxStatus, 'positive' | 'gold' | 'destructive'> = {
   concluido: 'positive',
@@ -91,6 +96,8 @@ function DepositTab() {
   const [amount, setAmount] = useState('50')
   const [charge, setCharge] = useState<{ amount: number; code: string } | null>(null)
   const [paid, setPaid] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const parsed = parseAmount(amount)
   const valid = parsed >= 10
@@ -98,15 +105,25 @@ function DepositTab() {
   function generate() {
     if (!valid) return
     setPaid(false)
+    setError(null)
     setCharge({
       amount: parsed,
       code: `00020126580014BR.GOV.BCB.PIX0136snakepay-${Math.random().toString(36).slice(2, 10)}5204000053039865802BR5920SNAKEPAY PAGAMENTOS6009SAO PAULO62070503***6304${Math.floor(Math.random() * 9000 + 1000)}`,
     })
   }
 
-  function simulate() {
-    if (!charge) return
-    deposit(charge.amount, 'PIX')
+  async function simulate() {
+    if (!charge || pending) return
+    setPending(true)
+    const result = await deposit(charge.amount, 'PIX')
+    setPending(false)
+
+    if (!result.ok) {
+      setError(result.error ?? 'Não foi possível confirmar o depósito.')
+      return
+    }
+
+    setError(null)
     setPaid(true)
     setCharge(null)
   }
@@ -166,7 +183,7 @@ function DepositTab() {
           className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-shine text-sm font-bold text-background transition hover:brightness-110 disabled:opacity-40"
         >
 <QrCode className="h-4 w-4" aria-hidden="true" />
-            Depositar...
+            Gerar código PIX
         </button>
 
         {charge ? (
@@ -181,11 +198,21 @@ function DepositTab() {
             <button
               type="button"
               onClick={simulate}
-              className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg border border-positive/30 bg-positive/10 text-[12px] font-semibold text-positive transition hover:bg-positive/15"
+              disabled={pending}
+              className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg border border-positive/30 bg-positive/10 text-[12px] font-semibold text-positive transition hover:bg-positive/15 disabled:opacity-60"
             >
-              Simular pagamento confirmado
+              {pending ? 'Confirmando…' : 'Simular pagamento confirmado'}
             </button>
           </div>
+        ) : null}
+
+        {error ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-xl border border-destructive/25 bg-destructive/[0.08] px-3 py-2.5 text-[11.5px] leading-relaxed text-destructive"
+          >
+            {error}
+          </p>
         ) : null}
 
         {paid ? (
@@ -235,13 +262,16 @@ function WithdrawTab() {
   const { balance, requestWithdraw } = useWallet()
   const [amount, setAmount] = useState('')
   const [key, setKey] = useState('')
+  const [pending, setPending] = useState(false)
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; message: string } | null>(null)
 
   const parsed = parseAmount(amount)
   const valid = parsed >= 20 && parsed <= balance && key.trim().length >= 8
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (pending) return
+
     if (parsed < 20) {
       setFeedback({ tone: 'error', message: 'O saque mínimo é de R$ 20,00.' })
       return
@@ -254,10 +284,16 @@ function WithdrawTab() {
       setFeedback({ tone: 'error', message: 'Informe uma chave PIX válida.' })
       return
     }
-    if (!requestWithdraw(parsed)) {
-      setFeedback({ tone: 'error', message: 'Não foi possível solicitar o saque.' })
+
+    setPending(true)
+    const result = await requestWithdraw(parsed, `PIX · ${key.trim()}`)
+    setPending(false)
+
+    if (!result.ok) {
+      setFeedback({ tone: 'error', message: result.error ?? 'Não foi possível solicitar o saque.' })
       return
     }
+
     setFeedback({ tone: 'ok', message: `Saque de ${formatBRL(parsed)} solicitado. Prazo de até 1 dia útil.` })
     setAmount('')
     setKey('')
@@ -308,11 +344,11 @@ function WithdrawTab() {
 
           <button
             type="submit"
-            disabled={!valid}
+            disabled={!valid || pending}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-shine text-sm font-bold text-background transition hover:brightness-110 disabled:opacity-40"
           >
             <ArrowUpFromLine className="h-4 w-4" aria-hidden="true" />
-            Solicitar saque
+            {pending ? 'Solicitando…' : 'Solicitar saque'}
           </button>
         </form>
 
@@ -362,8 +398,8 @@ function StatementTab() {
   const totals = transactions.reduce(
     (acc, tx) => {
       if (tx.status === 'falhou') return acc
-      if (tx.type === 'deposito' || tx.type === 'bonus') acc.in += tx.amount
-      if (tx.type === 'saque') acc.out += tx.amount
+      if (CREDIT_TYPES.includes(tx.type)) acc.in += tx.amount
+      if (tx.type === 'saque' || tx.type === 'rodada') acc.out += tx.amount
       if (tx.status === 'pendente') acc.pending += tx.amount
       return acc
     },
@@ -383,7 +419,7 @@ function StatementTab() {
         <ul className="divide-y divide-border/60">
           {transactions.map((tx: Transaction) => {
             const Icon = TYPE_ICON[tx.type]
-            const positive = tx.type === 'deposito' || tx.type === 'bonus'
+            const positive = CREDIT_TYPES.includes(tx.type)
             return (
               <li key={tx.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span
