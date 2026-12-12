@@ -205,7 +205,13 @@
 
 /* Carrossel contínuo dos indicadores da seção principal. */
 .hero-stats-track {
-  animation: hero-stats-scroll 28s linear infinite;
+  animation: hero-stats-scroll 20s linear infinite;
+}
+
+@media (min-width: 40rem) {
+  .hero-stats-track {
+    animation-duration: 14s;
+  }
 }
 
 .hero-stats-marquee:hover .hero-stats-track,

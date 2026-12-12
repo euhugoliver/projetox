@@ -46,6 +46,30 @@ function HeroCopy({ onStart }: Props) {
   )
 }
 
+function HeroStatsGroup({ duplicate = false }: { duplicate?: boolean }) {
+  return (
+    <dl
+      className="hero-stats-group flex shrink-0"
+      aria-label={duplicate ? undefined : 'Indicadores da rodada'}
+      aria-hidden={duplicate || undefined}
+    >
+      {HERO_STATS.map((stat) => (
+        <div
+          key={stat.label}
+          className="flex w-[50vw] shrink-0 flex-col justify-between border-r border-border/40 bg-background px-3 py-3 sm:w-[25vw] sm:px-5 sm:py-4 lg:px-6"
+        >
+          <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.12em] text-muted-foreground/80 sm:tracking-[0.16em]">
+            {stat.label}
+          </dt>
+          <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
+            {stat.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function Hero({ onStart }: Props) {
   return (
     <section id="topo" className="relative isolate border-b border-border/60">
@@ -66,32 +90,10 @@ export function Hero({ onStart }: Props) {
         </div>
       </div>
 
-      <div className="hero-stats-marquee overflow-hidden bg-border/40" aria-label="Indicadores da rodada">
+      <div className="hero-stats-marquee overflow-hidden bg-border/40">
         <div className="hero-stats-track flex w-max">
-          <dl className="hero-stats-group flex shrink-0" aria-label="Indicadores da rodada">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="w-[68vw] shrink-0 border-r border-border/40 bg-background px-4 py-3 sm:w-[25vw] sm:px-6 sm:py-4 lg:px-8">
-                <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/80 sm:tracking-[0.16em]">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <dl className="hero-stats-group flex shrink-0" aria-hidden="true">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="w-[68vw] shrink-0 border-r border-border/40 bg-background px-4 py-3 sm:w-[25vw] sm:px-6 sm:py-4 lg:px-8">
-                <dt className="font-mono text-[9px] uppercase leading-tight tracking-[0.14em] text-muted-foreground/80 sm:tracking-[0.16em]">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-lg leading-none tabular-nums text-foreground sm:text-xl">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <HeroStatsGroup />
+          <HeroStatsGroup duplicate />
         </div>
       </div>
     </section>
