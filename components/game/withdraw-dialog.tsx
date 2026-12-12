@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, HandCoins, ShieldCheck, Trophy, UserPlus, X } from 'lucide-react'
 import { BASE_ROUND_VALUE } from '@/lib/game/constants'
 import type { GameStats } from '@/lib/game/engine'
-import { formatBRL, formatDuration, formatMult } from '@/lib/game/format'
+import { formatBRL, formatDuration, formatMultPrecise } from '@/lib/game/format'
 
 type Props = {
   open: boolean
@@ -67,7 +67,7 @@ export function WithdrawDialog({ open, stats, mode, bet, milestone = false, onCl
               className="mt-1 text-balance font-sans text-[20px] font-bold leading-tight tracking-[-0.02em] text-foreground"
             >
               {milestone
-                ? `Parabéns! Você chegou a ${formatMult(stats.multiplier)}`
+                ? `Parabéns! Você chegou a ${formatMultPrecise(stats.multiplier)}`
                 : real
                   ? 'Retirar agora?'
                   : 'Quer jogar valendo?'}
@@ -91,7 +91,7 @@ export function WithdrawDialog({ open, stats, mode, bet, milestone = false, onCl
               </p>
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 <span className="rounded-full bg-gold/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-gold tabular-nums">
-                  {formatMult(stats.multiplier)}
+                  {formatMultPrecise(stats.multiplier)}
                 </span>
                 <span className="text-[12px] font-semibold text-gold tabular-nums">
                   Resultado sobre a aposta: {netLabel}

@@ -17,8 +17,9 @@ const STEPS = [
 ]
 
 const QUICK_BETS = [5, 10, 25, 50]
-const MIN_BET = 1
+const MIN_BET = 5
 const MAX_BET = 500
+const BET_STEP = 5
 
 type Props = {
   mode: 'real' | 'demo'
@@ -78,13 +79,13 @@ export function LobbyScreen({
 
             {real ? (
               <div className="mt-4">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="flex h-11 items-center justify-between border border-border/70 bg-background/50 px-1">
                     <button
                       type="button"
-                      onClick={() => onBetChange(Math.max(MIN_BET, bet - 1))}
+                      onClick={() => onBetChange(Math.max(MIN_BET, bet - BET_STEP))}
                       disabled={starting || bet <= MIN_BET}
-                      aria-label="Diminuir entrada em R$ 1"
+                      aria-label="Diminuir entrada em R$ 5"
                       className="flex h-10 w-9 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
                     >
                       <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -94,15 +95,15 @@ export function LobbyScreen({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onBetChange(Math.min(MAX_BET, bet + 1))}
+                      onClick={() => onBetChange(Math.min(MAX_BET, bet + BET_STEP))}
                       disabled={starting || bet >= MAX_BET}
-                      aria-label="Aumentar entrada em R$ 1"
+                      aria-label="Aumentar entrada em R$ 5"
                       className="flex h-10 w-9 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
                     >
                       <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <div className="flex flex-1 gap-1.5">
+                  <div className="flex gap-1.5 sm:flex-1">
                     {QUICK_BETS.map((value) => (
                       <button
                         key={value}
@@ -110,7 +111,7 @@ export function LobbyScreen({
                         onClick={() => onBetChange(value)}
                         disabled={starting}
                         className={cn(
-                          'h-11 flex-1 rounded-lg border font-mono text-[11.5px] tabular-nums transition',
+                          'h-11 flex-1 whitespace-nowrap rounded-lg border font-mono text-[11.5px] tabular-nums transition',
                           bet === value
                             ? 'border-gold/50 bg-gold/10 text-gold'
                             : 'border-border/70 bg-surface/40 text-foreground/70 hover:border-foreground/25 hover:text-foreground',

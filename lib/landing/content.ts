@@ -21,6 +21,8 @@ export const LOSS_PERCENT = 100 - GAIN_PERCENT
 /** Tabela pública dos pesos: valor, chance e o tamanho da bolinha na arena. */
 export const ORB_TABLE = ORB_WEIGHTS.map((orb, index) => ({
   value: orb.value,
+  /** Quanto a bolinha vale na entrada mínima, em R$. */
+  reais: orb.value * BASE_ROUND_VALUE,
   chance: orb.weight,
   dot: 5 + index * 2.2,
   bar: Math.max(3, (orb.weight / ORB_WEIGHTS[0].weight) * 100),
@@ -40,23 +42,26 @@ export const HERO = {
   badge: 'Cotação ao vivo · regras públicas',
   titleLead: 'A cobrinha que',
   titleAccent: 'multiplica sua aposta',
-  subtitle: `Cada bolinha sorteia um peso — de ${formatMult(ORB_WEIGHTS[0].value)} a ${formatMult(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value)} — e pode somar ou tirar da cotação. Desvie das outras cobras e retire no melhor instante.`,
+  subtitle: `Cada bolinha vale de ${formatBRL(ORB_WEIGHTS[0].value * BASE_ROUND_VALUE)} a ${formatBRL(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value * BASE_ROUND_VALUE)} na entrada mínima, e pode somar ou tirar da cotação. Desvie das outras cobras e retire no melhor instante.`,
   subtitleShort: 'Engula bolinhas, desvie das cobras e retire na hora certa.',
   primaryCta: 'Jogar',
   secondaryCta: 'Como funciona',
 }
 
 export const HERO_STATS = [
-  { label: 'Aposta minima', value: formatBRL(BASE_ROUND_VALUE) },
+  { label: 'Aposta mínima', value: formatBRL(BASE_ROUND_VALUE) },
   { label: 'Teto do multiplicador', value: formatMult(MULT_CAP) },
-  { label: 'Maior bolinha', value: `±${formatMult(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value)}` },
+  {
+    label: 'Maior bolinha',
+    value: `±${formatBRL(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value * BASE_ROUND_VALUE)}`,
+  },
   { label: 'Piso da cotação', value: formatMult(MULT_FLOOR) },
 ]
 
 export const RULES = [
   {
     title: 'Regras públicas',
-    text: `A conta é a mesma para todo mundo: cada bolinha sorteia um peso fixo, de ${formatMult(ORB_WEIGHTS[0].value)} a ${formatMult(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value)}, e a cotação ainda oscila até ±${formatMult(QUOTE_SWING)} a cada ${QUOTE_SECONDS}s.`,
+    text: `A conta é a mesma para todo mundo: cada bolinha sorteia um peso fixo, de ${formatBRL(ORB_WEIGHTS[0].value * BASE_ROUND_VALUE)} a ${formatBRL(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value * BASE_ROUND_VALUE)} na entrada mínima, e a cotação ainda oscila até ±${formatMult(QUOTE_SWING)} a cada ${QUOTE_SECONDS}s.`,
   },
   {
     title: 'Ganha e perde na mesma rodada',
@@ -81,7 +86,7 @@ export const STEPS = [
     id: 'coletar',
     title: 'Engula bolinhas',
     text: 'Cada bolinha sorteia um peso e pode somar ou tirar do multiplicador. As maiores valem mais — e pesam mais.',
-    detail: `Na média, cada bolinha soma +${formatMult(ORB_AVG_GAIN)}. Cerca de ${MAX_EATEN} bolinhas levam do 1,00× ao teto de ${formatMult(MULT_CAP)}.`,
+    detail: `Na média, cada bolinha soma +${formatBRL(ORB_AVG_GAIN * BASE_ROUND_VALUE)}. Cerca de ${MAX_EATEN} bolinhas levam do 1,00× ao teto de ${formatMult(MULT_CAP)}.`,
     image: '/guide/coletar.jpg',
     alt: 'Cabeça de cobra azul prestes a engolir uma bolinha de luz ciano',
   },
@@ -157,7 +162,7 @@ export const FAQ = [
   },
   {
     question: 'Como o multiplicador sobe?',
-    answer: `Cada bolinha sorteia um peso fixo: ${ORB_TABLE.map((row) => `${row.chance}% valem ${formatMult(row.value)}`).join(', ')}. O sorteio também decide o sinal — ${GAIN_PERCENT}% das bolinhas somam e ${LOSS_PERCENT}% subtraem. O teto é ${formatMult(MULT_CAP)} e o piso é ${formatMult(MULT_FLOOR)}.`,
+    answer: `Cada bolinha sorteia um peso fixo: ${ORB_TABLE.map((row) => `${row.chance}% valem ${formatBRL(row.reais)}`).join(', ')} — valores na entrada mínima de ${formatBRL(BASE_ROUND_VALUE)}, e eles crescem junto com a entrada. O sorteio também decide o sinal — ${GAIN_PERCENT}% das bolinhas somam e ${LOSS_PERCENT}% subtraem. O teto é ${formatMult(MULT_CAP)} e o piso é ${formatMult(MULT_FLOOR)}.`,
   },
   {
     question: 'O que encerra a rodada?',

@@ -20,7 +20,7 @@ export const BOXES: Box[] = [
     id: 'ovo',
     name: 'Ovo',
     tagline: 'Entrada rápida',
-    price: 2,
+    price: 5,
     maxMultiplier: 25,
     accent: 'gold',
     prizes: [

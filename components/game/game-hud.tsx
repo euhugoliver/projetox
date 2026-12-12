@@ -5,7 +5,8 @@ import {
   formatBRL,
   formatDuration,
   formatMult,
-  formatSignedMult,
+  formatMultPrecise,
+  formatSignedMultPrecise,
 } from "@/lib/game/format";
 import type { GameStats } from "@/lib/game/engine";
 import { cn } from "@/lib/utils";
@@ -159,11 +160,11 @@ export function GameHud({
                 <span aria-hidden="true">
                   {rising ? "▲" : falling ? "▼" : "•"}
                 </span>
-                {formatSignedMult(stats.delta)}
+                {formatSignedMultPrecise(stats.delta)}
               </span>
               <div className="text-right">
                 <p className="font-mono text-[13px] font-semibold text-gold tabular-nums">
-                  {formatMult(stats.multiplier)}
+                  {formatMultPrecise(stats.multiplier)}
                 </p>
                 <p className="font-mono text-[8px] uppercase tracking-[0.1em] text-foreground/30">
                   teto {formatMult(MULT_CAP)}

@@ -22,7 +22,7 @@ type Props = {
 export const RULES = [
   {
     title: "Colete bolinhas",
-    text: `Cada bolinha sorteia um peso fixo, de ${formatMult(ORB_WEIGHTS[0].value)} a ${formatMult(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value)}, e pode somar ou tirar do multiplicador. ${Math.round(ORB_GAIN_CHANCE * 100)}% das bolinhas somam.`,
+    text: `Cada bolinha sorteia um peso fixo, de ${formatBRL(ORB_WEIGHTS[0].value * BASE_ROUND_VALUE)} a ${formatBRL(ORB_WEIGHTS[ORB_WEIGHTS.length - 1].value * BASE_ROUND_VALUE)} na entrada mínima, e pode somar ou tirar da cotação. ${Math.round(ORB_GAIN_CHANCE * 100)}% das bolinhas somam.`,
   },
   {
     title: "A cotação oscila",

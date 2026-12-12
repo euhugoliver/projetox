@@ -11,7 +11,7 @@ import {
   QUOTE_INTERVAL,
   QUOTE_SWING,
 } from '@/lib/game/constants'
-import { formatBRL, formatMult, formatSignedMult } from '@/lib/game/format'
+import { formatBRL, formatMult, formatMultPrecise, formatSignedBRL } from '@/lib/game/format'
 import { cn } from '@/lib/utils'
 
 const HISTORY = 40
@@ -78,7 +78,7 @@ export function LiveQuote() {
             {formatBRL(BASE_ROUND_VALUE * state.mult)}
           </p>
           <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70 tabular-nums">
-            {formatMult(state.mult)} da aposta
+            {formatMultPrecise(state.mult)} da aposta
           </p>
         </div>
         <span
@@ -90,7 +90,7 @@ export function LiveQuote() {
           )}
         >
           <span aria-hidden="true">{rising ? '▲' : falling ? '▼' : '•'}</span>
-          {formatSignedMult(state.delta)}
+          {formatSignedBRL(state.delta * BASE_ROUND_VALUE)}
         </span>
       </div>
 

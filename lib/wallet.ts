@@ -7,7 +7,7 @@ import { MULT_CAP } from '@/lib/game/constants'
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
-const MIN_BET_CENTS = 100
+const MIN_BET_CENTS = 500
 const MAX_BET_CENTS = 50_000
 const REFERRAL_BONUS_CENTS = 2_000
 

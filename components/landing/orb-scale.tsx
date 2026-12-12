@@ -6,10 +6,10 @@ import { formatBRL, formatMult } from '@/lib/game/format'
 import { MAX_EATEN } from '@/lib/landing/content'
 import { cn } from '@/lib/utils'
 
-const SHORTCUTS = [0, 50, 100, 150, 200, MAX_EATEN]
+const SHORTCUTS = [0, 100, 200, 300, 400, MAX_EATEN]
 
-/** Cada ponto do medidor vale 0,50× de multiplicador. */
-const DOT_STEP = 0.5
+/** Cada ponto do medidor vale 0,10× de multiplicador. */
+const DOT_STEP = 0.1
 const DOT_COUNT = Math.round((MULT_CAP - 1) / DOT_STEP)
 
 const TIER_CLASS = [
@@ -64,7 +64,7 @@ export function OrbScale() {
 
       <div
         aria-hidden="true"
-        className="mt-5 grid max-w-[560px] grid-cols-[repeat(19,minmax(0,1fr))] gap-1 sm:gap-1.5"
+        className="mt-5 grid max-w-[560px] grid-cols-[repeat(20,minmax(0,1fr))] gap-1 sm:gap-1.5"
       >
         {Array.from({ length: DOT_COUNT }, (_, index) => {
           const on = index < filled
@@ -120,7 +120,7 @@ export function OrbScale() {
       </div>
 
       <p className="mt-4 border-t border-border/60 pt-3.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground/70">
-        Média de +{formatMult(ORB_AVG_GAIN)} por bolinha · teto de {formatMult(MULT_CAP)} com
+        Média de +{formatBRL(ORB_AVG_GAIN * BASE_ROUND_VALUE)} por bolinha · teto de {formatMult(MULT_CAP)} com
         cerca de {MAX_EATEN} bolinhas · já contando as perdas
       </p>
     </div>

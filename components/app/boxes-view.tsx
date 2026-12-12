@@ -23,8 +23,9 @@ const STEP = TILE
 const REEL_LENGTH = 44
 const WIN_INDEX = 38
 const IDLE_INDEX = 10
-const MIN_ENTRY = 1
+const MIN_ENTRY = 5
 const MAX_ENTRY = 500
+const ENTRY_STEP = 5
 const SPIN_MS = 3400
 
 function formatPercent(value: number): string {
@@ -43,7 +44,7 @@ function idleReel(box: Box): BoxPrize[] {
 export function BoxesView() {
   const { balance, applySnapshot } = useWallet()
   const [selectedId, setSelectedId] = useState<BoxId>('ovo')
-  const [entry, setEntry] = useState(4)
+  const [entry, setEntry] = useState(5)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<{ prize: BoxPrize; box: Box; entry: number } | null>(null)
@@ -207,9 +208,9 @@ export function BoxesView() {
           <div className="flex h-11 items-center justify-between border border-border/70 bg-background/50 px-1">
             <button
               type="button"
-              onClick={() => setEntry((value) => Math.max(MIN_ENTRY, value - 1))}
-              disabled={opening || entry <= MIN_ENTRY}
-              aria-label="Diminuir entrada em R$ 1"
+            onClick={() => setEntry((value) => Math.max(MIN_ENTRY, value - ENTRY_STEP))}
+            disabled={opening || entry <= MIN_ENTRY}
+            aria-label="Diminuir entrada em R$ 5"
               className="flex h-10 w-8 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
             >
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -219,9 +220,9 @@ export function BoxesView() {
             </span>
             <button
               type="button"
-              onClick={() => setEntry((value) => Math.min(MAX_ENTRY, value + 1))}
-              disabled={opening || entry >= MAX_ENTRY}
-              aria-label="Aumentar entrada em R$ 1"
+            onClick={() => setEntry((value) => Math.min(MAX_ENTRY, value + ENTRY_STEP))}
+            disabled={opening || entry >= MAX_ENTRY}
+            aria-label="Aumentar entrada em R$ 5"
               className="flex h-10 w-8 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />

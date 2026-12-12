@@ -24,7 +24,7 @@ import {
   START_LENGTH,
   WORLD_RADIUS,
 } from './constants'
-import { formatSignedMult } from './format'
+import { formatSignedBRL } from './format'
 import {
   createHexPattern,
   createOrbSprite,
@@ -393,7 +393,7 @@ export class SnakeGame {
     })
   }
 
-  private spawnOrbAt(x: number, y: number, color: string, value = 0.05) {
+  private spawnOrbAt(x: number, y: number, color: string, value: number = ORB_WEIGHTS[0].value) {
     this.orbs.push({
       x,
       y,
@@ -536,8 +536,8 @@ export class SnakeGame {
     this.low = Math.min(this.low, next)
     this.pushHistory(next)
 
-    if (Math.abs(delta) >= 0.04) {
-      this.addPopup(formatSignedMult(delta), delta > 0 ? '#34d399' : '#f87171')
+    if (Math.abs(delta) >= 0.002) {
+      this.addPopup(formatSignedBRL(delta * this.baseValue), delta > 0 ? '#34d399' : '#f87171')
       this.blip(delta > 0 ? 760 : 300, 0.06, 'sine', 0.018)
     }
   }
@@ -688,12 +688,13 @@ export class SnakeGame {
         const applied = next - this.multiplier
         this.multiplier = next
         this.value = this.baseValue * next
+        this.lastDelta = applied
         this.peak = Math.max(this.peak, next)
         this.low = Math.min(this.low, next)
         this.pushHistory(next)
         snake.length = Math.min(MAX_LENGTH, snake.length + 0.7)
         if (applied !== 0) {
-          this.addPopup(formatSignedMult(applied), applied > 0 ? '#34d399' : '#f87171')
+          this.addPopup(formatSignedBRL(applied * this.baseValue), applied > 0 ? '#34d399' : '#f87171')
         }
         this.blip(applied >= 0 ? 620 + Math.random() * 180 : 300, 0.07, 'triangle', 0.035)
         this.opts.onCollect()

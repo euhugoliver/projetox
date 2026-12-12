@@ -60,8 +60,8 @@ export function MultiplierSection() {
               Tamanho das bolinhas
             </h3>
             <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground/80 sm:text-[12px]">
-              Quanto cada bolinha soma ou subtrai do seu multiplicador atual da aposta, e a
-              probabilidade exata de cada peso no sorteio.
+              Quanto cada bolinha soma ou subtrai do valor da rodada na entrada mínima de{' '}
+              {formatBRL(BASE_ROUND_VALUE)}, e a probabilidade exata de cada peso no sorteio.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export function MultiplierSection() {
                         style={{ width: row.dot, height: row.dot }}
                       />
                       <span className="font-mono text-[12.5px] tabular-nums text-foreground/85 sm:text-[13px]">
-                        ±{formatMult(row.value)}
+                        ±{formatBRL(row.reais)}
                       </span>
                     </span>
                   </td>
@@ -122,7 +122,7 @@ export function MultiplierSection() {
           <p className="border-t border-border/60 px-4 py-3.5 text-[11px] leading-relaxed text-muted-foreground/80 sm:px-5 sm:text-[11.5px]">
             O sorteio também decide o sinal: {GAIN_PERCENT}% das bolinhas somam e {LOSS_PERCENT}%
             subtraem. Na média, cada bolinha vale{' '}
-            <span className="text-gold">+{formatMult(ORB_AVG_GAIN)}</span>.
+            <span className="text-gold">+{formatBRL(ORB_AVG_GAIN * BASE_ROUND_VALUE)}</span>.
           </p>
         </div>
       </div>

@@ -11,20 +11,26 @@ export const HEX_SIZE = 46
 export const MAX_DPR = 1.5
 
 export const BASE_ROUND_VALUE = 5
-export const MULT_CAP = 20
+
+/** Entrada mínima aceita em qualquer rodada, em R$. */
+export const MIN_BET = 5
+
+export const MULT_CAP = 3
 export const MULT_FLOOR = 0.5
 
 /**
- * Pesos fixos do sorteio: quanto cada bolinha soma ou subtrai do multiplicador
- * e a chance exata de cada peso sair.
+ * Pesos fixos do sorteio: quanto cada bolinha soma ou subtrai da cotação e a
+ * chance exata de cada peso sair. Na entrada mínima de R$ 5,00 cada passo vale
+ * 0,002× = R$ 0,01 · 0,004× = R$ 0,02 · 0,01× = R$ 0,05 · 0,02× = R$ 0,10 ·
+ * 0,05× = R$ 0,25 · 0,1× = R$ 0,50. Quanto mais a bolinha paga, mais rara ela é.
  */
 export const ORB_WEIGHTS = [
-  { value: 0.05, weight: 40 },
-  { value: 0.1, weight: 28 },
-  { value: 0.2, weight: 16 },
-  { value: 0.5, weight: 10 },
-  { value: 1, weight: 5 },
-  { value: 2, weight: 1 },
+  { value: 0.002, weight: 45 },
+  { value: 0.004, weight: 25 },
+  { value: 0.01, weight: 16 },
+  { value: 0.02, weight: 9 },
+  { value: 0.05, weight: 4 },
+  { value: 0.1, weight: 1 },
 ] as const
 
 /** Chance de a bolinha vir como ganho. O restante vem como perda. */
@@ -39,8 +45,8 @@ export const ORB_AVG_GAIN = ORB_AVG_WEIGHT * (ORB_GAIN_CHANCE * 2 - 1)
 
 /** A cotação se ajusta sozinha: pode subir ou descer a cada intervalo. */
 export const QUOTE_INTERVAL = 1.6
-export const QUOTE_SWING = 0.16
-export const QUOTE_DRIFT = 0.02
+export const QUOTE_SWING = 0.01
+export const QUOTE_DRIFT = 0.001
 export const QUOTE_HISTORY = 48
 
 export const ORB_COLORS = [

@@ -13,9 +13,19 @@ export function formatMult(value: number): string {
   return `${value.toFixed(2).replace('.', ',')}×`
 }
 
-export function formatSignedMult(value: number): string {
+/** Cotação com três casas: os passos da rodada são pequenos. */
+export function formatMultPrecise(value: number): string {
+  return `${value.toFixed(3).replace('.', ',')}×`
+}
+
+export function formatSignedMultPrecise(value: number): string {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '±'
-  return `${sign}${Math.abs(value).toFixed(2).replace('.', ',')}×`
+  return `${sign}${Math.abs(value).toFixed(3).replace('.', ',')}×`
+}
+
+export function formatSignedBRL(value: number): string {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '±'
+  return `${sign}${formatBRL(Math.abs(value))}`
 }
 
 export function formatDuration(seconds: number): string {
