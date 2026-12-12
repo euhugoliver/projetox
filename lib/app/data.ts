@@ -176,18 +176,19 @@ export const REWARD_DEFINITIONS: RewardDefinition[] = [
 export type Skin = {
   id: string
   name: string
+  pattern: string
   color: string
   dark: string
   requirement: number
 }
 
 export const SKINS: Skin[] = [
-  { id: 'naja', name: 'Naja', color: '#38bdf8', dark: '#0369a1', requirement: 0 },
-  { id: 'coral', name: 'Coral', color: '#f97316', dark: '#9a3412', requirement: 0 },
-  { id: 'jade', name: 'Jade', color: '#34d399', dark: '#065f46', requirement: 0 },
-  { id: 'ametista', name: 'Ametista', color: '#a855f7', dark: '#6b21a8', requirement: 10 },
-  { id: 'ouro', name: 'Ouro', color: '#eab308', dark: '#854d0e', requirement: 50 },
-  { id: 'rubi', name: 'Rubi', color: '#f43f5e', dark: '#9f1239', requirement: 200 },
+  { id: 'naja', name: 'Naja', pattern: 'Pintas', color: '#38bdf8', dark: '#0369a1', requirement: 0 },
+  { id: 'coral', name: 'Coral', pattern: 'Listras', color: '#f97316', dark: '#9a3412', requirement: 0 },
+  { id: 'jade', name: 'Jade', pattern: 'Escamas', color: '#34d399', dark: '#065f46', requirement: 0 },
+  { id: 'ametista', name: 'Ametista', pattern: 'Ondas', color: '#a855f7', dark: '#6b21a8', requirement: 10 },
+  { id: 'ouro', name: 'Ouro', pattern: 'Brilho', color: '#eab308', dark: '#854d0e', requirement: 50 },
+  { id: 'rubi', name: 'Rubi', pattern: 'Chamas', color: '#f43f5e', dark: '#9f1239', requirement: 200 },
 ]
 
 export const DEFAULT_SKIN_ID = 'naja'

@@ -18,5 +18,11 @@ export default async function SnakePage() {
   const [account, totalRounds] = await Promise.all([getAccount(userId), countRounds(userId)])
   if (!account) redirect('/entrar')
 
-  return <SkinsView equipped={account.skin} totalRounds={totalRounds} />
+  return (
+    <SkinsView
+      equipped={account.skin}
+      nickname={account.nickname ?? session.user.name}
+      totalRounds={totalRounds}
+    />
+  )
 }

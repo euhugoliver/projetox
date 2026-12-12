@@ -99,6 +99,23 @@ export async function updateProfileAction(name: string, phone: string): Promise<
   }
 }
 
+const NICKNAME_PATTERN = /^[A-Za-z0-9_.-]{3,16}$/
+
+export async function setNicknameAction(nickname: string): Promise<ActionResult<null>> {
+  try {
+    const userId = await requireUserId()
+    const clean = nickname.trim()
+    if (!NICKNAME_PATTERN.test(clean)) {
+      return { ok: false, error: 'Use de 3 a 16 caracteres: letras, números, _ . -' }
+    }
+
+    await wallet.setNickname(userId, clean)
+    return { ok: true, data: null }
+  } catch (error) {
+    return fail(error)
+  }
+}
+
 export async function setSkinAction(skinId: string): Promise<ActionResult<null>> {
   try {
     const userId = await requireUserId()

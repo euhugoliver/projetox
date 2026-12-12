@@ -26,7 +26,7 @@ export default async function PlayPage() {
       embedded
       mode="real"
       recentRounds={rounds}
-      playerName={session.user.name}
+      playerName={account?.nickname ?? session.user.name}
       equippedSkin={account?.skin ?? null}
       totalRounds={totalRounds}
     />

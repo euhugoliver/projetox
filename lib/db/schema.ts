@@ -17,6 +17,7 @@ export const user = pgTable('user', {
   referredBy: text('referredBy'),
   referralRewardedAt: timestamp('referralRewardedAt'),
   skin: text('skin'),
+  nickname: text('nickname'),
 })
 
 export const session = pgTable('session', {

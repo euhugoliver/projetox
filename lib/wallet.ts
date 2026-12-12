@@ -109,6 +109,7 @@ export async function getAccount(userId: string) {
       role: userTable.role,
       referralCode: userTable.referralCode,
       skin: userTable.skin,
+      nickname: userTable.nickname,
       createdAt: userTable.createdAt,
     })
     .from(userTable)
@@ -391,6 +392,10 @@ export async function listReferrals(referralCode: string) {
 
 export async function setSkin(userId: string, skinId: string): Promise<void> {
   await db.update(userTable).set({ skin: skinId, updatedAt: new Date() }).where(eq(userTable.id, userId))
+}
+
+export async function setNickname(userId: string, nickname: string): Promise<void> {
+  await db.update(userTable).set({ nickname, updatedAt: new Date() }).where(eq(userTable.id, userId))
 }
 
 export async function updateProfile(userId: string, name: string, phone: string): Promise<void> {
