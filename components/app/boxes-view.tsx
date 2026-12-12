@@ -229,23 +229,23 @@ export function BoxesView() {
 
       <section className="mt-3 rounded-2xl border border-border/70 bg-card/60 p-3 sm:mt-4 sm:p-5">
         <h2 className="text-sm font-semibold text-foreground sm:text-base">Distribuição da caixa {box.name}</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
+        <ul className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:mt-4 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
           {box.prizes.map((prize) => (
             <li
               key={prize.multiplier}
-              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border/60 bg-background/40 p-3 text-left sm:gap-2.5"
+              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border/60 bg-background/40 p-2.5 text-left sm:gap-2.5 sm:p-3"
             >
               <span className={cn('text-sm font-bold tabular-nums sm:text-base', prize.multiplier >= 1 ? accent.text : 'text-foreground')}>
                 {formatMult(prize.multiplier)}
               </span>
-              <div className="flex flex-col gap-1.5 border-t border-border/50 pt-2 text-xs tabular-nums">
-                <span className="flex items-center justify-between gap-2 text-muted-foreground">
+              <div className="flex min-w-0 flex-col gap-1.5 border-t border-border/50 pt-2 text-xs tabular-nums">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-muted-foreground">
                   <span>Chance</span>
-                  <span>{formatPercent(prize.chance)}</span>
+                  <span className="ml-auto min-w-0">{formatPercent(prize.chance)}</span>
                 </span>
-                <span className="flex items-center justify-between gap-2 text-muted-foreground">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-muted-foreground">
                   <span>Retorno</span>
-                  <span className="whitespace-nowrap font-medium text-foreground">{formatBRL(prize.multiplier * entry)}</span>
+                  <span className="ml-auto min-w-0 font-medium text-foreground">{formatBRL(prize.multiplier * entry)}</span>
                 </span>
               </div>
             </li>
