@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Bird, Coins, Egg, Mountain, Wallet } from 'lucide-react'
+import { Bird, Coins, Egg, Mountain, Wallet } from 'lucide-react'
 import { PageHeader, PageShell } from '@/components/app/ui'
 import { useWallet } from '@/components/app/wallet-provider'
 import { playBoxAction } from '@/app/actions/game'
@@ -23,9 +23,6 @@ const STEP = TILE
 const REEL_LENGTH = 44
 const WIN_INDEX = 38
 const IDLE_INDEX = 10
-const MIN_ENTRY = 5
-const MAX_ENTRY = 500
-const ENTRY_STEP = 5
 const SPIN_MS = 3400
 
 function formatPercent(value: number): string {
@@ -44,7 +41,6 @@ function idleReel(box: Box): BoxPrize[] {
 export function BoxesView() {
   const { balance, applySnapshot } = useWallet()
   const [selectedId, setSelectedId] = useState<BoxId>('ovo')
-  const [entry, setEntry] = useState(5)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<{ prize: BoxPrize; box: Box; entry: number } | null>(null)
@@ -54,6 +50,7 @@ export function BoxesView() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   const box = BOXES.find((item) => item.id === selectedId) ?? BOXES[0]
+  const entry = box.price
   const accent = ACCENTS[box.accent]
   const affordable = balance >= entry
   const rtp = formatPercent(boxRtp(box) * 100)
@@ -205,34 +202,16 @@ export function BoxesView() {
         </div>
 
         <div className="mt-2.5 grid grid-cols-[100px_minmax(0,1fr)] gap-2 sm:mt-4 sm:flex">
-          <div className="flex h-11 items-center justify-between border border-border/70 bg-background/50 px-1">
-            <button
-              type="button"
-            onClick={() => setEntry((value) => Math.max(MIN_ENTRY, value - ENTRY_STEP))}
-            disabled={opening || entry <= MIN_ENTRY}
-            aria-label="Diminuir entrada em R$ 5"
-              className="flex h-10 w-8 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
-            >
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <span aria-live="polite" className="font-mono text-xs font-semibold tabular-nums text-foreground">
+          <div aria-label={`Valor fixo: ${formatBRL(entry)}`} className="flex h-11 items-center justify-center rounded-xl border border-border/70 bg-background/50 px-2">
+            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
               {formatBRL(entry)}
             </span>
-            <button
-              type="button"
-            onClick={() => setEntry((value) => Math.min(MAX_ENTRY, value + ENTRY_STEP))}
-            disabled={opening || entry >= MAX_ENTRY}
-            aria-label="Aumentar entrada em R$ 5"
-              className="flex h-10 w-8 items-center justify-center text-muted-foreground transition hover:text-foreground disabled:opacity-35"
-            >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            </button>
           </div>
           <button
             type="button"
             onClick={openBox}
             disabled={opening || !affordable}
-            className="inline-flex h-11 min-w-0 items-center justify-center gap-2 bg-gold-shine px-2 text-xs font-bold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:text-sm"
+            className="inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-gold-shine px-2 text-xs font-bold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:text-sm"
           >
             {opening ? 'Abrindo…' : `Abrir por ${formatBRL(entry)}`}
           </button>
@@ -240,7 +219,7 @@ export function BoxesView() {
         {!affordable ? (
           <Link
             href="/carteira/depositar"
-            className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-2 border border-border/70 px-3 text-xs font-semibold text-muted-foreground transition hover:border-gold/40 hover:text-foreground"
+            className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-border/70 px-3 text-xs font-semibold text-muted-foreground transition hover:border-gold/40 hover:text-foreground"
           >
             <Wallet className="h-4 w-4" aria-hidden="true" />
             Depositar para abrir
