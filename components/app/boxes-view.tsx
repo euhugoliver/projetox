@@ -229,19 +229,25 @@ export function BoxesView() {
 
       <section className="mt-3 rounded-2xl border border-border/70 bg-card/60 p-3 sm:mt-4 sm:p-5">
         <h2 className="text-sm font-semibold text-foreground sm:text-base">Distribuição da caixa {box.name}</h2>
-        <ul className="mt-2.5 grid grid-cols-4 gap-1.5 sm:mt-4 sm:gap-2 lg:grid-cols-8">
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
           {box.prizes.map((prize) => (
             <li
               key={prize.multiplier}
-              className="flex min-w-0 flex-col items-center rounded-lg border border-border/60 bg-background/40 px-0.5 py-2 text-center sm:gap-0.5 sm:rounded-xl sm:px-1 sm:py-3"
+              className="flex min-w-0 flex-col gap-2 rounded-xl border border-border/60 bg-background/40 p-3 text-left sm:gap-2.5"
             >
-              <span className={cn('text-xs font-bold tabular-nums sm:text-sm', prize.multiplier >= 1 ? accent.text : 'text-foreground')}>
+              <span className={cn('text-sm font-bold tabular-nums sm:text-base', prize.multiplier >= 1 ? accent.text : 'text-foreground')}>
                 {formatMult(prize.multiplier)}
               </span>
-              <span className="text-[10px] tabular-nums text-muted-foreground sm:text-[11px]">{formatPercent(prize.chance)}</span>
-              <span className="whitespace-nowrap text-[10px] tracking-tight tabular-nums text-muted-foreground sm:text-[11px] sm:tracking-normal">
-                {formatBRL(prize.multiplier * entry)}
-              </span>
+              <div className="flex flex-col gap-1.5 border-t border-border/50 pt-2 text-xs tabular-nums">
+                <span className="flex items-center justify-between gap-2 text-muted-foreground">
+                  <span>Chance</span>
+                  <span>{formatPercent(prize.chance)}</span>
+                </span>
+                <span className="flex items-center justify-between gap-2 text-muted-foreground">
+                  <span>Retorno</span>
+                  <span className="whitespace-nowrap font-medium text-foreground">{formatBRL(prize.multiplier * entry)}</span>
+                </span>
+              </div>
             </li>
           ))}
         </ul>
