@@ -35,7 +35,7 @@ export function SiteHeader({ onStart }: Props) {
         <div className="flex items-center gap-2">
           <Link
             href="/entrar"
-            className="hidden h-9 items-center rounded-full px-3 text-[12.5px] font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex"
+            className="inline-flex h-9 items-center rounded-full border border-foreground/15 px-3.5 text-[12.5px] font-medium text-foreground/75 transition hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:px-4"
           >
             Entrar
           </Link>
@@ -48,7 +48,7 @@ export function SiteHeader({ onStart }: Props) {
           <button
             type="button"
             onClick={onStart}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gold-shine bg-gold-shine px-4 text-[13px] font-semibold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.98]"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-gold-shine px-4 text-[13px] font-semibold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.98] sm:inline-flex"
           >
             <Play className="h-3 w-3 fill-current" aria-hidden="true" />
             Jogar

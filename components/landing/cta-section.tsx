@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Play } from 'lucide-react'
 import { LogoStack } from '@/components/brand/logo'
 import { BASE_ROUND_VALUE, MULT_CAP } from '@/lib/game/constants'
@@ -31,14 +32,22 @@ export function CtaSection({ onStart }: Props) {
                 A rodada começa com {formatBRL(BASE_ROUND_VALUE)} e a cotação vai até{' '}
                 {formatMult(MULT_CAP)}. Ela sobe e desce — você decide quando parar.
               </p>
-              <button
-                type="button"
-                onClick={onStart}
-                className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gold-shine bg-gold-shine px-7 text-sm font-semibold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99] sm:w-auto"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                Jogar agora
-              </button>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={onStart}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gold-shine px-7 text-sm font-semibold text-background transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.99]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  Jogar agora
+                </button>
+                <Link
+                  href="/entrar"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/20 px-6 text-sm font-medium text-foreground/80 transition hover:border-foreground/40 hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  Entrar
+                </Link>
+              </div>
             </div>
 
             <LogoStack className="order-1 w-24 drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:w-28 md:order-2 md:w-32 md:justify-self-end lg:w-40" />
