@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { GameShell } from '@/components/game/game-shell'
 import { auth } from '@/lib/auth'
-import { listRounds } from '@/lib/wallet'
+import { countRounds, getAccount, listRounds } from '@/lib/wallet'
 
 export const metadata: Metadata = {
   title: 'Jogar — SnakePay',
@@ -14,6 +14,21 @@ export default async function PlayPage() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/entrar')
 
-  const rounds = await listRounds(session.user.id, 5, 'arena')
-  return <GameShell embedded mode="real" recentRounds={rounds} />
+  const userId = session.user.id
+  const [rounds, account, totalRounds] = await Promise.all([
+    listRounds(userId, 5, 'arena'),
+    getAccount(userId),
+    countRounds(userId),
+  ])
+
+  return (
+    <GameShell
+      embedded
+      mode="real"
+      recentRounds={rounds}
+      playerName={session.user.name}
+      equippedSkin={account?.skin ?? null}
+      totalRounds={totalRounds}
+    />
+  )
 }

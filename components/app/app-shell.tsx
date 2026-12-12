@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
+  Bell,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Dices,
@@ -25,6 +27,7 @@ import {
   X,
 } from 'lucide-react'
 import { Logo, LogoMark } from '@/components/brand/logo'
+import type { TxType } from '@/lib/app/data'
 import { authClient } from '@/lib/auth-client'
 import { formatBRL } from '@/lib/game/format'
 import { cn } from '@/lib/utils'
@@ -71,6 +74,99 @@ const GROUPS: NavGroup[] = [
     items: [{ href: '/painel', label: 'Painel', icon: LayoutDashboard }],
   },
 ]
+
+const TX_LABELS: Record<TxType, string> = {
+  deposito: 'Depósito',
+  saque: 'Saque',
+  rodada: 'Rodada',
+  premio: 'Prêmio',
+  bonus: 'Bônus',
+}
+
+const CREDIT_TYPES: TxType[] = ['deposito', 'bonus', 'premio']
+
+function ActivityBell() {
+  const { transactions } = useWallet()
+  const [open, setOpen] = useState(false)
+  const recent = transactions.slice(0, 4)
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label="Atividade recente"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface/50 text-foreground/70 transition hover:border-gold/40 hover:text-foreground"
+      >
+        <Bell className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Fechar atividade recente"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 cursor-default"
+          />
+          <div className="absolute right-0 top-12 z-50 w-72 overflow-hidden rounded-2xl border border-border bg-card shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
+              <p className="text-[12.5px] font-semibold text-foreground">Atividade recente</p>
+              <Link
+                href="/carteira/extrato"
+                onClick={() => setOpen(false)}
+                className="text-[11px] font-medium text-gold transition hover:text-gold/80"
+              >
+                Extrato
+              </Link>
+            </div>
+            {recent.length === 0 ? (
+              <p className="px-4 py-6 text-center text-[11.5px] text-muted-foreground">Nada por aqui ainda.</p>
+            ) : (
+              <ul className="divide-y divide-border/60">
+                {recent.map((transaction) => {
+                  const credit = CREDIT_TYPES.includes(transaction.type)
+
+                  return (
+                    <li key={transaction.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-medium text-foreground">
+                          {TX_LABELS[transaction.type]}
+                        </p>
+                        <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted-foreground">
+                          {transaction.at}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          'font-mono text-[12px] font-semibold tabular-nums',
+                          credit ? 'text-positive' : 'text-foreground/80',
+                        )}
+                      >
+                        {credit ? '+' : '−'}
+                        {formatBRL(transaction.amount)}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
 
 type SidebarProps = {
   collapsed: boolean
@@ -316,7 +412,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       <div className={cn('relative transition-[padding] duration-200', collapsed ? 'lg:pl-20' : 'lg:pl-[264px]')}>
-        <main className="min-h-[calc(100dvh-3.5rem)] lg:min-h-dvh">{children}</main>
+        <header className="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-border/70 bg-background/85 px-6 backdrop-blur-xl lg:flex">
+          <div className="ml-auto flex items-center gap-2.5">
+            <Link
+              href="/carteira"
+              className="flex h-10 items-center gap-2 rounded-full border border-border/70 bg-surface/50 pl-1.5 pr-3 transition hover:border-gold/40"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-shine font-mono text-[10px] font-bold text-background">
+                R$
+              </span>
+              <span className="font-mono text-[13px] font-semibold tabular-nums text-foreground">
+                {formatBRL(balance)}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/carteira/depositar"
+              className="flex h-10 items-center rounded-full bg-gold-shine px-4 text-[13px] font-bold text-background transition hover:brightness-110"
+            >
+              Depositar
+            </Link>
+            <ActivityBell />
+          </div>
+        </header>
+
+        <main className="min-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-4rem)]">{children}</main>
       </div>
 
     </div>

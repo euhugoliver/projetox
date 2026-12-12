@@ -45,9 +45,19 @@ type Props = {
   embedded?: boolean
   mode?: Mode
   recentRounds?: Round[]
+  playerName?: string
+  equippedSkin?: string | null
+  totalRounds?: number
 }
 
-export function GameShell({ embedded = false, mode = 'demo', recentRounds = [] }: Props) {
+export function GameShell({
+  embedded = false,
+  mode = 'demo',
+  recentRounds = [],
+  playerName = 'Jogador',
+  equippedSkin = null,
+  totalRounds = 0,
+}: Props) {
   const wallet = useWalletOptional()
   const real = mode === 'real' && wallet !== null
 
@@ -179,9 +189,6 @@ export function GameShell({ embedded = false, mode = 'demo', recentRounds = [] }
 
   const displayStats = phase === 'dead' ? finalStats : stats
   const balance = real && wallet ? wallet.balance : session.balance
-  const bestRound = real
-    ? recentRounds.reduce((max, round) => Math.max(max, round.value), 0)
-    : session.bestRound
 
   return (
     <>
@@ -190,14 +197,15 @@ export function GameShell({ embedded = false, mode = 'demo', recentRounds = [] }
           <LobbyScreen
             mode={real ? 'real' : 'demo'}
             balance={balance}
-            rounds={real ? recentRounds.length : session.rounds}
-            bestRound={bestRound}
             recentRounds={real ? recentRounds : []}
             bet={bet}
             onBetChange={setBet}
             onStart={startRound}
             starting={starting}
             error={error}
+            playerName={playerName}
+            equippedSkin={equippedSkin}
+            totalRounds={totalRounds}
           />
         ) : (
           <MenuScreen session={session} onStart={startRound} />
@@ -206,7 +214,7 @@ export function GameShell({ embedded = false, mode = 'demo', recentRounds = [] }
         <div
           className={
             embedded
-              ? 'relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-arena lg:h-dvh'
+              ? 'relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-arena lg:h-[calc(100dvh-4rem)]'
               : 'relative h-dvh w-full overflow-hidden bg-arena'
           }
         >
