@@ -30,6 +30,19 @@ function formatPercent(value: number): string {
   return `${Number(value.toFixed(digits)).toString().replace('.', ',')}%`
 }
 
+function formatPrizeMult(value: number): string {
+  return value === 0 ? '0×' : formatMult(value)
+}
+
+function multiplierTone(multiplier: number, accent: { text: string }): string {
+  if (multiplier === 0) return 'text-muted-foreground'
+  return multiplier >= 1 ? accent.text : 'text-foreground'
+}
+
+function landedTone(prize: BoxPrize): string {
+  return prize.multiplier === 0 ? 'bg-destructive/15 text-destructive' : 'bg-gold/15 text-gold'
+}
+
 function centerOffset(index: number, jitter = 0) {
   return index * STEP + TILE / 2 + jitter
 }
@@ -168,12 +181,12 @@ export function BoxesView() {
                 key={`${index}-${prize.multiplier}`}
                 className={cn(
                   'flex shrink-0 flex-col items-center justify-center gap-0.5 border-r border-border/60 py-2 transition-colors duration-300 last:border-r-0',
-                  index === landedIndex ? 'bg-gold/15 text-gold' : 'bg-surface/50 text-foreground/70',
+                  index === landedIndex ? landedTone(prize) : 'bg-surface/50 text-foreground/70',
                 )}
                 style={{ width: TILE }}
               >
                 <Coins className="h-3 w-3 opacity-80" />
-                <span className="text-xs font-bold tabular-nums">{formatMult(prize.multiplier)}</span>
+                <span className="text-xs font-bold tabular-nums">{formatPrizeMult(prize.multiplier)}</span>
                 <span className="text-[10px] tabular-nums opacity-80">{formatBRL(prize.multiplier * entry)}</span>
               </div>
             ))}
@@ -185,13 +198,22 @@ export function BoxesView() {
 
         <div aria-live="polite" className="mt-2.5 min-h-5">
           {result ? (
-            <p className="text-pretty text-[13px] leading-relaxed text-foreground sm:text-sm">
-              Você ganhou{' '}
-              <span className="font-bold tabular-nums text-gold">{formatBRL(result.prize.multiplier * result.entry)}</span>{' '}
-              <span className="text-muted-foreground">
-                ({formatMult(result.prize.multiplier)} · chance de {formatPercent(result.prize.chance)})
-              </span>
-            </p>
+            result.prize.multiplier === 0 ? (
+              <p className="text-pretty text-[13px] leading-relaxed text-foreground sm:text-sm">
+                Não foi dessa vez.{' '}
+                <span className="text-muted-foreground">
+                  (0× · chance de {formatPercent(result.prize.chance)})
+                </span>
+              </p>
+            ) : (
+              <p className="text-pretty text-[13px] leading-relaxed text-foreground sm:text-sm">
+                Você ganhou{' '}
+                <span className="font-bold tabular-nums text-gold">{formatBRL(result.prize.multiplier * result.entry)}</span>{' '}
+                <span className="text-muted-foreground">
+                  ({formatPrizeMult(result.prize.multiplier)} · chance de {formatPercent(result.prize.chance)})
+                </span>
+              </p>
+            )
           ) : error ? (
             <p className="text-[13px] leading-relaxed text-destructive sm:text-sm">{error}</p>
           ) : (
@@ -235,8 +257,8 @@ export function BoxesView() {
               key={prize.multiplier}
               className="flex min-w-0 flex-col gap-2 rounded-xl border border-border/60 bg-background/40 p-2.5 text-left sm:gap-2.5 sm:p-3"
             >
-              <span className={cn('text-sm font-bold tabular-nums sm:text-base', prize.multiplier >= 1 ? accent.text : 'text-foreground')}>
-                {formatMult(prize.multiplier)}
+              <span className={cn('text-sm font-bold tabular-nums sm:text-base', multiplierTone(prize.multiplier, accent))}>
+                {formatPrizeMult(prize.multiplier)}
               </span>
               <div className="flex min-w-0 flex-col gap-1.5 border-t border-border/50 pt-2 text-xs tabular-nums">
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-muted-foreground">
