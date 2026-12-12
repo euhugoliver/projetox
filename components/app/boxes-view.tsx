@@ -252,7 +252,7 @@ export function BoxesView() {
           ))}
         </ul>
         <p className="mt-2.5 text-pretty text-xs leading-relaxed text-foreground/85 sm:mt-4 sm:text-sm">
-          Retorno médio teórico por abertura: <span className="font-semibold text-foreground">{rtp}</span> do preço.
+          Retorno médio por abertura: <span className="font-semibold text-foreground">{rtp}</span> do preço.
         </p>
       </section>
     </PageShell>
